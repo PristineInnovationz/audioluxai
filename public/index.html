@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101725" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AUDIOLUX" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <title>AUDIOLUX AI — Your World. Your Library. Your Voice.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#101725',
+            charcoal: '#171C25',
+            gold: '#D8B66A',
+            platinum: '#D5D9DF',
+            muted: '#8D99A8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #101725;
+      color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior-y: none;
+    }
+    .sentence-active {
+      background: rgba(216, 182, 106, 0.22);
+      border-bottom: 2px solid #D8B66A;
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+    .sepia-theme { background-color: #F4ECD8 !important; color: #3D3122 !important; }
+    .light-theme { background-color: #F8FAFC !important; color: #0F172A !important; }
+    .dyslexia-font { letter-spacing: 0.06em; word-spacing: 0.16em; line-height: 2.0 !important; }
+    .reading-ruler-on p:hover, .reading-ruler-on span:hover { background: rgba(216, 182, 106, 0.12); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #2A3447; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-navy text-white selection:bg-gold/30">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-navy/95 backdrop-blur border-b border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <img src="/icons/icon-192.png" alt="AUDIOLUX" class="w-9 h-9 rounded-xl border border-gold/40 shadow" />
+      <div>
+        <div class="font-bold tracking-wider text-sm sm:text-base text-white flex items-center gap-2">
+          AUDIOLUX <span class="text-gold">AI</span>
+          <span id="serverStatusPill" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-muted font-medium">Checking...</span>
+        </div>
+        <div class="text-[11px] text-muted hidden sm:block">Your World. Your Library. Your Voice.</div>
+      </div>
+    </div>
+
+    <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto text-xs sm:text-sm">
+      <button onclick="switchTab('library')" data-tab="library" class="nav-btn px-3 py-1.5 rounded-lg bg-gold text-navy font-semibold">Library</button>
+      <button onclick="switchTab('reader')" data-tab="reader" class="nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10">Reader</button>
+      <button onclick="switchTab('upload')" data-tab="upload" class="nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10">Upload</button>
+      <button onclick="switchTab('voices')" data-tab="voices" class="nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10">Voice Studio</button>
+      <button onclick="switchTab('discover')" data-tab="discover" class="nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10">Discover</button>
+      <button onclick="switchTab('companion')" data-tab="companion" class="nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10">AI Companion</button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10">Settings</button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-36">
+
+    <!-- TAB: LIBRARY / DASHBOARD -->
+    <section id="tab-library" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-charcoal border border-white/10 rounded-2xl p-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold">Welcome to AUDIOLUX AI</h1>
+          <p class="text-sm text-muted mt-1">Upload PDFs, books, or articles and listen with Gemini HD or ElevenLabs voices.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('upload')" class="px-4 py-2 rounded-xl bg-gold text-navy font-semibold text-sm hover:opacity-90">+ Upload PDF / Text</button>
+          <button onclick="switchTab('voices')" class="px-4 py-2 rounded-xl bg-white/10 text-white text-sm hover:bg-white/15">Voice Studio</button>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-charcoal border border-white/10 rounded-xl p-4">
+          <div class="text-xs text-muted">Library Items</div>
+          <div id="statBooks" class="text-2xl font-bold text-gold mt-1">0</div>
+        </div>
+        <div class="bg-charcoal border border-white/10 rounded-xl p-4">
+          <div class="text-xs text-muted">Active Engine</div>
+          <div id="statEngine" class="text-base font-semibold text-white mt-1 truncate">Gemini HD</div>
+        </div>
+        <div class="bg-charcoal border border-white/10 rounded-xl p-4">
+          <div class="text-xs text-muted">Listening Today</div>
+          <div id="statMinutes" class="text-2xl font-bold text-white mt-1">0 min</div>
+        </div>
+        <div class="bg-charcoal border border-white/10 rounded-xl p-4">
+          <div class="text-xs text-muted">Cached Segments</div>
+          <div id="statCache" class="text-2xl font-bold text-platinum mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Search & Library Grid -->
+      <div class="flex flex-col sm:flex-row gap-3 items-center justify-between">
+        <input id="librarySearch" oninput="renderLibrary()" type="text" placeholder="Search your library by title or author..." class="w-full sm:w-80 bg-charcoal border border-white/15 rounded-xl px-4 py-2 text-sm text-white placeholder-muted focus:outline-none focus:border-gold" />
+        <div class="flex gap-2 text-xs">
+          <button onclick="setLibraryFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg bg-gold text-navy font-semibold">All</button>
+          <button onclick="setLibraryFilter('favorites')" id="filter-favorites" class="px-3 py-1.5 rounded-lg bg-charcoal border border-white/10 text-platinum">Favorites</button>
+        </div>
+      </div>
+
+      <div id="libraryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB: SYNCHRONIZED READER -->
+    <section id="tab-reader" class="tab-panel hidden space-y-4">
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="readerTitle" class="text-lg font-bold text-white">Select a Document</h2>
+          <p id="readerAuthor" class="text-xs text-muted"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="readerTheme" onchange="applyReaderPrefs()" class="bg-navy border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="dark">Dark</option>
+            <option value="sepia">Sepia</option>
+            <option value="light">Light</option>
+          </select>
+          <select id="readerFontSize" onchange="applyReaderPrefs()" class="bg-navy border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="16">16px</option>
+            <option value="18" selected>18px</option>
+            <option value="22">22px</option>
+            <option value="26">26px</option>
+          </select>
+          <button onclick="toggleDyslexia()" id="btnDyslexia" class="px-2.5 py-1.5 rounded-lg bg-navy border border-white/15 text-platinum">Dyslexia Font</button>
+          <button onclick="toggleRuler()" id="btnRuler" class="px-2.5 py-1.5 rounded-lg bg-navy border border-white/15 text-platinum">Ruler</button>
+          <button onclick="addBookmark()" class="px-2.5 py-1.5 rounded-lg bg-gold/20 text-gold border border-gold/40">+ Bookmark</button>
+        </div>
+      </div>
+
+      <!-- Chapter Selector -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="chapterTabs"></div>
+
+      <!-- Reading Canvas -->
+      <div id="readerCanvas" class="bg-charcoal border border-white/10 rounded-2xl p-6 sm:p-8 leading-relaxed text-lg min-h-[45vh] transition-colors">
+        <p class="text-muted">Open any document from your Library or upload a PDF to begin synchronized listening.</p>
+      </div>
+
+      <!-- Bookmarks & Notes -->
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-4 space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-gold">Bookmarks & Notes</div>
+        <div id="bookmarksList" class="text-sm text-muted space-y-2">No bookmarks yet.</div>
+      </div>
+    </section>
+
+    <!-- TAB: UNIVERSAL UPLOAD -->
+    <section id="tab-upload" class="tab-panel hidden space-y-6">
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-bold">Universal Document Upload</h2>
+        <p class="text-sm text-muted">Upload PDF, TXT, Markdown, or HTML files directly in your browser. Chapters and sentences are automatically detected for HD narration.</p>
+
+        <label id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-gold/40 rounded-2xl p-10 cursor-pointer hover:bg-white/5 transition text-center">
+          <input id="fileInput" type="file" accept=".pdf,.txt,.md,.html,.htm" class="hidden" onchange="handleFileUpload(event)" />
+          <div class="text-gold font-semibold text-base">Tap to choose a PDF or Document</div>
+          <div class="text-xs text-muted mt-1">Supports .PDF (via PDF.js), .TXT, .MD, .HTML</div>
+          <div id="uploadStatus" class="text-xs text-gold mt-3 font-medium"></div>
+        </label>
+      </div>
+
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-3">
+        <h3 class="text-base font-bold">Paste Article, Script, or Book Text</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="pasteTitle" type="text" placeholder="Document Title" class="bg-navy border border-white/15 rounded-xl px-4 py-2 text-sm text-white" />
+          <input id="pasteAuthor" type="text" placeholder="Author / Source (optional)" class="bg-navy border border-white/15 rounded-xl px-4 py-2 text-sm text-white" />
+        </div>
+        <textarea id="pasteContent" rows="6" placeholder="Paste your text here..." class="w-full bg-navy border border-white/15 rounded-xl p-4 text-sm text-white"></textarea>
+        <button onclick="importPastedText()" class="px-5 py-2.5 rounded-xl bg-gold text-navy font-semibold text-sm hover:opacity-90">Save to Library & Read</button>
+      </div>
+    </section>
+
+    <!-- TAB: VOICE STUDIO -->
+    <section id="tab-voices" class="tab-panel hidden space-y-6">
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Voice Studio</h2>
+            <p class="text-xs text-muted mt-1">Switch seamlessly between Gemini HD (Primary), ElevenLabs HD, and Local Browser TTS.</p>
+          </div>
+          <button onclick="previewCurrentVoice()" class="px-4 py-2 rounded-xl bg-gold text-navy font-semibold text-sm">▶ Preview Voice</button>
+        </div>
+
+        <!-- 3-Way Provider Switcher -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="setProvider('gemini')" id="prov-gemini" class="p-4 rounded-xl border text-left transition">
+            <div class="font-bold text-sm text-white">Gemini HD TTS</div>
+            <div class="text-xs text-muted mt-1">Primary · Paid Google API · Lowest HD cost</div>
+          </button>
+          <button onclick="setProvider('elevenlabs')" id="prov-elevenlabs" class="p-4 rounded-xl border text-left transition">
+            <div class="font-bold text-sm text-white">ElevenLabs HD</div>
+            <div class="text-xs text-muted mt-1">Optional · Ultra-expressive & custom voices</div>
+          </button>
+          <button onclick="setProvider('local')" id="prov-local" class="p-4 rounded-xl border text-left transition">
+            <div class="font-bold text-sm text-white">Local Browser TTS</div>
+            <div class="text-xs text-muted mt-1">Free · Offline · Uses Apple/OS Enhanced voices</div>
+          </button>
+        </div>
+
+        <!-- Gemini Controls -->
+        <div id="panel-gemini" class="space-y-4 pt-2 border-t border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-muted block mb-1">Gemini TTS Model</label>
+              <select id="geminiModel" onchange="saveVoiceSettings()" class="w-full bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="gemini-2.5-flash-preview-tts">Gemini 2.5 Flash TTS (Fast & Affordable)</option>
+                <option value="gemini-2.5-pro-preview-tts">Gemini 2.5 Pro TTS (Studio Expressive)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Gemini HD Voice (30 Voices)</label>
+              <select id="geminiVoice" onchange="saveVoiceSettings()" class="w-full bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white"></select>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Style & Emotional Delivery Prompt</label>
+            <input id="geminiStyle" onchange="saveVoiceSettings()" type="text" class="w-full bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white" value="Read clearly, warmly, and naturally like a professional audiobook narrator." />
+          </div>
+        </div>
+
+        <!-- ElevenLabs Controls -->
+        <div id="panel-elevenlabs" class="hidden space-y-4 pt-2 border-t border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-muted block mb-1">ElevenLabs Model</label>
+              <select id="elevenModel" onchange="saveVoiceSettings()" class="w-full bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="eleven_flash_v2_5">Eleven Flash v2.5 (Fast · $0.04/1k chars)</option>
+                <option value="eleven_multilingual_v2">Eleven Multilingual v2 (Rich · $0.08/1k chars)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Voice Preset</label>
+              <div class="flex gap-2">
+                <select id="elevenVoice" onchange="saveVoiceSettings()" class="flex-1 bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white"></select>
+                <button onclick="loadElevenLabsVoices()" class="px-3 py-2 rounded-xl bg-white/10 text-xs text-white hover:bg-white/20">Load All</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="customElevenId" type="text" placeholder="Paste any ElevenLabs Voice ID..." class="flex-1 bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white" />
+            <button onclick="applyCustomElevenId()" class="px-4 py-2 rounded-xl bg-gold/20 text-gold border border-gold/40 text-xs font-semibold">Use ID</button>
+          </div>
+        </div>
+
+        <!-- Local Controls -->
+        <div id="panel-local" class="hidden space-y-3 pt-2 border-t border-white/10">
+          <label class="text-xs text-muted block">Device System Voice (Tip: Download iOS Premium/Enhanced voices in Settings → Accessibility → Spoken Content)</label>
+          <select id="localVoice" onchange="saveVoiceSettings()" class="w-full bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white"></select>
+        </div>
+      </div>
+
+      <!-- Pronunciation Dictionary -->
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-3">
+        <h3 class="text-base font-bold">Pronunciation Dictionary</h3>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="dictWord" type="text" placeholder="Word (e.g. AUDIOLUX)" class="flex-1 bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="dictPhonetic" type="text" placeholder="Pronounce as (e.g. Audio Luxe)" class="flex-1 bg-navy border border-white/15 rounded-xl px-3 py-2 text-sm text-white" />
+          <button onclick="addPronunciation()" class="px-4 py-2 rounded-xl bg-gold text-navy font-semibold text-sm">Add Rule</button>
+        </div>
+        <div id="dictList" class="flex flex-wrap gap-2 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: EBOOK DISCOVERY -->
+    <section id="tab-discover" class="tab-panel hidden space-y-5">
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-bold">Legal Ebook Discovery (Project Gutenberg)</h2>
+        <p class="text-xs text-muted">Search 70,000+ legally free public-domain books via the official Gutendex API and save them directly to your library.</p>
+        <div class="flex gap-2">
+          <input id="discoverQuery" onkeydown="if(event.key==='Enter') searchGutenberg()" type="text" placeholder="Search title or author (e.g. Marcus Aurelius, Art of War, Sherlock)..." class="flex-1 bg-navy border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white" />
+          <button onclick="searchGutenberg()" class="px-5 py-2.5 rounded-xl bg-gold text-navy font-semibold text-sm">Search</button>
+        </div>
+        <div id="discoverResults" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: AI READING COMPANION -->
+    <section id="tab-companion" class="tab-panel hidden space-y-5">
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold">AI Reading Companion</h2>
+            <p id="companionDocLabel" class="text-xs text-muted mt-1">Grounded in your active document via Gemini.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="askCompanion('Summarize this chapter in 5 clear bullet points.')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white">Summarize Chapter</button>
+          <button onclick="askCompanion('Create a 3-question multiple-choice quiz with answers based on this text.')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white">3-Question Quiz</button>
+          <button onclick="askCompanion('Explain the core concepts in simple everyday language.')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white">Explain Simply</button>
+          <button onclick="askCompanion('Extract the key themes and takeaways.')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white">Key Themes</button>
+        </div>
+        <div id="companionLog" class="bg-navy border border-white/10 rounded-xl p-4 min-h-[220px] max-h-[45vh] overflow-y-auto space-y-3 text-sm">
+          <div class="text-muted">Ask anything about your active book or PDF.</div>
+        </div>
+        <div class="flex gap-2">
+          <input id="companionInput" onkeydown="if(event.key==='Enter') askCompanion()" type="text" placeholder="Ask a question about this document..." class="flex-1 bg-navy border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white" />
+          <button onclick="askCompanion()" class="px-5 py-2.5 rounded-xl bg-gold text-navy font-semibold text-sm">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: SETTINGS -->
+    <section id="tab-settings" class="tab-panel hidden space-y-5">
+      <div class="bg-charcoal border border-white/10 rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-bold">Server & API Connection Status</h2>
+        <p class="text-xs text-muted">When deployed on Vercel, your keys stay 100% private in Vercel Environment Variables. AUDIOLUX automatically routes HD audio through <code class="text-gold">/api/gemini-tts</code> and <code class="text-gold">/api/elevenlabs-tts</code>.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-navy border border-white/10 rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <div class="font-semibold text-sm">Gemini HD TTS & Companion</div>
+              <div class="text-xs text-muted">/api/gemini-tts · /api/gemini-chat</div>
+            </div>
+            <span id="badgeGemini" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-muted">Checking</span>
+          </div>
+          <div class="bg-navy border border-white/10 rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <div class="font-semibold text-sm">ElevenLabs HD TTS</div>
+              <div class="text-xs text-muted">/api/elevenlabs-tts</div>
+            </div>
+            <span id="badgeEleven" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-muted">Checking</span>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/10 flex flex-wrap gap-3">
+          <button onclick="exportLibraryData()" class="px-4 py-2 rounded-xl bg-white/10 text-sm text-white hover:bg-white/15">Export Library JSON</button>
+          <button onclick="clearAudioCache()" class="px-4 py-2 rounded-xl bg-white/10 text-sm text-white hover:bg-white/15">Clear Audio Cache</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent Bottom Audiobook Player -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-charcoal/95 backdrop-blur border-t border-gold/25 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 w-full sm:w-auto min-w-0">
+        <div class="w-10 h-10 rounded-lg bg-navy border border-gold/40 flex items-center justify-center text-gold font-bold shrink-0">AL</div>
+        <div class="min-w-0 flex-1">
+          <div id="playerTitle" class="text-sm font-semibold truncate text-white">No Book Selected</div>
+          <div id="playerSubtitle" class="text-xs text-muted truncate">Ready · Tap Play</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="prevSentence()" title="Previous Sentence" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-xs">⏮</button>
+        <button onclick="togglePlay()" id="btnPlayPause" class="w-11 h-11 rounded-full bg-gold text-navy font-bold text-lg flex items-center justify-center shadow hover:opacity-90">▶</button>
+        <button onclick="nextSentence()" title="Next Sentence" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-xs">⏭</button>
+
+        <select id="speedSelect" onchange="updateSpeed()" class="bg-navy border border-white/15 rounded-lg px-2 py-1.5 text-xs text-gold font-semibold">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+          <option value="2.5">2.5x</option>
+          <option value="3">3.0x</option>
+        </select>
+
+        <select id="quickEngine" onchange="setProvider(this.value)" class="bg-navy border border-white/15 rounded-lg px-2 py-1.5 text-xs text-platinum hidden md:block">
+          <option value="gemini">Gemini HD</option>
+          <option value="elevenlabs">ElevenLabs</option>
+          <option value="local">Local Free</option>
+        </select>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Safe Storage Helper ---
+    const memStore = {};
+    const store = {
+      get(k, fallback) {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
+        catch { return memStore[k] ?? fallback; }
+      },
+      set(k, val) {
+        try { localStorage.setItem(k, JSON.stringify(val)); }
+        catch { memStore[k] = val; }
+      }
+    };
+
+    // --- Built-In 30 Gemini HD Voices ---
+    const GEMINI_VOICES = [
+      'Kore', 'Puck', 'Charon', 'Aoede', 'Fenrir', 'Zephyr',
+      'Orus', 'Leda', 'Callirrhoe', 'Autonoe', 'Enceladus', 'Iapetus',
+      'Umbriel', 'Algieba', 'Despina', 'Erinome', 'Algenib', 'Rasalgethi',
+      'Laomedeia', 'Achernar', 'Alnilam', 'Schedar', 'Gacrux', 'Pulcherrima',
+      'Achird', 'Zubenelgenubi', 'Vindemiatrix', 'Sadachbia', 'Sadaltager', 'Sulafat'
+    ];
+
+    const DEFAULT_ELEVEN_VOICES = [
+      { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George (Warm Storyteller)' },
+      { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel (Calm Narrator)' },
+      { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Bella (Soft Expressive)' },
+      { id: 'ErXwobaYiN019PkySvjV', name: 'Antoni (Conversational)' },
+      { id: 'VR6AewLTigWG4xSOukaG', name: 'Arnold (Deep Authoritative)' }
+    ];
+
+    const SAMPLE_BOOKS = [
+      {
+        id: 'sample-welcome',
+        title: 'Welcome to AUDIOLUX AI',
+        author: 'AUDIOLUX Studio',
+        favorite: true,
+        chapters: [
+          {
+            title: 'Chapter 1: Your Voice, Your Library',
+            text: 'Welcome to AUDIOLUX AI. This Progressive Web App transforms your PDFs, books, and articles into studio-grade spoken audio. Tap any sentence to jump straight to that moment. Switch between Gemini HD for affordable high-definition narration, ElevenLabs for custom voices, or Local Browser TTS for free offline listening.'
+          },
+          {
+            title: 'Chapter 2: Synchronized Reading & AI Companion',
+            text: 'As narration progresses, AUDIOLUX highlights the active sentence and saves your exact position automatically. Open the AI Companion tab at any time to summarize a chapter, generate a quick study quiz, or simplify complex ideas.'
+          }
+        ],
+        progress: { chapterIndex: 0, sentenceIndex: 0 },
+        bookmarks: []
+      }
+    ];
+
+    // --- App State ---
+    let library = store.get('audiolux_library', SAMPLE_BOOKS);
+    let settings = store.get('audiolux_settings', {
+      provider: 'gemini',
+      geminiModel: 'gemini-2.5-flash-preview-tts',
+      geminiVoice: 'Kore',
+      geminiStyle: 'Read clearly, warmly, and naturally like a professional audiobook narrator.',
+      elevenModel: 'eleven_flash_v2_5',
+      elevenVoice: 'JBFqnCBsd6RMkjVDRZzb',
+      localVoice: '',
+      speed: 1.0,
+      theme: 'dark',
+      fontSize: 18,
+      dyslexia: false,
+      ruler: false,
+      pronunciations: [{ word: 'AUDIOLUX', phonetic: 'Audio Luxe' }],
+      minutesToday: 0
+    });
+
+    let serverStatus = { geminiConfigured: false, elevenLabsConfigured: false };
+    let activeBookId = library[0]?.id || null;
+    let libraryFilter = 'all';
+    let isPlaying = false;
+    let currentAudio = null;
+    const audioCache = new Map(); // key -> Blob URL
+
+    // --- Helpers ---
+    function getActiveBook() {
+      return library.find(b => b.id === activeBookId) || library[0] || null;
+    }
+
+    function splitSentences(text) {
+      const cleaned = (text || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) return [];
+      const matches = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      return (matches || [cleaned]).map(s => s.trim()).filter(Boolean);
+    }
+
+    function applyPronunciations(text) {
+      let out = text;
+      for (const rule of (settings.pronunciations || [])) {
+        if (rule.word && rule.phonetic) {
+          const re = new RegExp(`\\b${rule.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+          out = out.replace(re, rule.phonetic);
+        }
+      }
+      return out;
+    }
+
+    // Convert Gemini 24kHz PCM16 base64 -> WAV Blob URL
+    function pcmBase64ToWavUrl(base64, sampleRate = 24000) {
+      const binary = atob(base64);
+      const pcmLen = binary.length;
+      const buffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmLen, true);
+      const bytes = new Uint8Array(buffer, 44);
+      for (let i = 0; i < pcmLen; i++) bytes[i] = binary.charCodeAt(i);
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    // --- Navigation ---
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === name;
+        btn.className = active
+          ? 'nav-btn px-3 py-1.5 rounded-lg bg-gold text-navy font-semibold'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-platinum hover:bg-white/10';
+      });
+      if (name === 'reader') renderReader();
+      if (name === 'library') renderLibrary();
+      if (name === 'companion') updateCompanionLabel();
+    }
+
+    // --- Server Status Check ---
+    async function checkServerStatus() {
+      const pill = document.getElementById('serverStatusPill');
+      const bGem = document.getElementById('badgeGemini');
+      const bElv = document.getElementById('badgeEleven');
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error('Offline');
+        serverStatus = await res.json();
+        bGem.textContent = serverStatus.geminiConfigured ? 'Connected' : 'Missing Key';
+        bGem.className = serverStatus.geminiConfigured
+          ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300'
+          : 'text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300';
+        bElv.textContent = serverStatus.elevenLabsConfigured ? 'Connected' : 'Optional / Not Set';
+        bElv.className = serverStatus.elevenLabsConfigured
+          ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300'
+          : 'text-xs px-2.5 py-1 rounded-full bg-white/10 text-muted';
+
+        if (serverStatus.geminiConfigured) {
+          pill.textContent = 'Gemini HD Ready';
+          pill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium';
+        } else {
+          pill.textContent = 'Local Mode';
+          pill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium';
+          if (settings.provider === 'gemini') setProvider('local');
+        }
+      } catch {
+        pill.textContent = 'Local Mode';
+        bGem.textContent = 'Local File (Deploy to Vercel)';
+        bElv.textContent = 'Local File (Deploy to Vercel)';
+        if (settings.provider !== 'local') setProvider('local');
+      }
+    }
+
+    // --- Library Rendering ---
+    function setLibraryFilter(f) {
+      libraryFilter = f;
+      document.getElementById('filter-all').className = f === 'all' ? 'px-3 py-1.5 rounded-lg bg-gold text-navy font-semibold' : 'px-3 py-1.5 rounded-lg bg-charcoal border border-white/10 text-platinum';
+      document.getElementById('filter-favorites').className = f === 'favorites' ? 'px-3 py-1.5 rounded-lg bg-gold text-navy font-semibold' : 'px-3 py-1.5 rounded-lg bg-charcoal border border-white/10 text-platinum';
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const q = (document.getElementById('librarySearch')?.value || '').toLowerCase();
+      const grid = document.getElementById('libraryGrid');
+      const items = library.filter(b => {
+        if (libraryFilter === 'favorites' && !b.favorite) return false;
+        return b.title.toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('statBooks').textContent = library.length;
+      document.getElementById('statMinutes').textContent = `${Math.round(settings.minutesToday || 0)} min`;
+      document.getElementById('statCache').textContent = audioCache.size;
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-muted py-12">No matching items in your library.</div>';
+        return;
+      }
+
+      grid.innerHTML = items.map(b => {
+        const ch = b.chapters[b.progress?.chapterIndex || 0] || b.chapters[0];
+        const totalSent = splitSentences(ch?.text || '').length || 1;
+        const pct = Math.min(100, Math.round(((b.progress?.sentenceIndex || 0) / totalSent) * 100));
+        return `
+          <div class="bg-charcoal border ${b.id === activeBookId ? 'border-gold/60' : 'border-white/10'} rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-gold/40 transition">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-base text-white line-clamp-2">${escapeHtml(b.title)}</h3>
+                <button onclick="toggleFavorite('${b.id}')" class="text-lg leading-none ${b.favorite ? 'text-gold' : 'text-muted'}">★</button>
+              </div>
+              <div class="text-xs text-muted mt-1">${escapeHtml(b.author || 'Personal Document')} · ${b.chapters.length} ch</div>
+              <div class="mt-4">
+                <div class="flex justify-between text-[11px] text-muted mb-1">
+                  <span>Ch ${(b.progress?.chapterIndex || 0) + 1}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="h-1.5 bg-navy rounded-full overflow-hidden">
+                  <div class="h-full bg-gold" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+              <button onclick="openBook('${b.id}')" class="flex-1 py-2 rounded-xl bg-gold text-navy font-semibold text-xs hover:opacity-90">Open & Listen</button>
+              <button onclick="deleteBook('${b.id}')" class="px-3 py-2 rounded-xl bg-white/5 text-muted hover:text-red-400 text-xs">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return (s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function openBook(id) {
+      stopPlayback();
+      activeBookId = id;
+      switchTab('reader');
+      updatePlayerUI();
+    }
+
+    function toggleFavorite(id) {
+      const b = library.find(x => x.id === id);
+      if (b) { b.favorite = !b.favorite; store.set('audiolux_library', library); renderLibrary(); }
+    }
+
+    function deleteBook(id) {
+      if (library.length <= 1) return alert('Keep at least one item in your library.');
+      library = library.filter(x => x.id !== id);
+      if (activeBookId === id) activeBookId = library[0].id;
+      store.set('audiolux_library', library);
+      renderLibrary();
+    }
+
+    // --- Reader Rendering ---
+    function renderReader() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById('readerTitle').textContent = book.title;
+      document.getElementById('readerAuthor').textContent = book.author || 'Personal Document';
+
+      const chIdx = book.progress?.chapterIndex || 0;
+      const sIdx = book.progress?.sentenceIndex || 0;
+      const ch = book.chapters[chIdx] || book.chapters[0];
+
+      // Chapter buttons
+      document.getElementById('chapterTabs').innerHTML = book.chapters.map((c, idx) => `
+        <button onclick="selectChapter(${idx})" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap ${idx === chIdx ? 'bg-gold text-navy font-semibold' : 'bg-charcoal border border-white/10 text-platinum'}">${escapeHtml(c.title)}</button>
+      `).join('');
+
+      // Sentences
+      const sentences = splitSentences(ch?.text || '');
+      const canvas = document.getElementById('readerCanvas');
+      canvas.innerHTML = sentences.map((s, idx) => `
+        <span id="sent-${idx}" onclick="jumpToSentence(${idx})" class="cursor-pointer transition hover:text-gold ${idx === sIdx ? 'sentence-active' : ''}">${escapeHtml(s)} </span>
+      `).join('');
+
+      applyReaderPrefs();
+      renderBookmarks();
+      updatePlayerUI();
+    }
+
+    function selectChapter(idx) {
+      const book = getActiveBook();
+      if (!book) return;
+      stopPlayback();
+      book.progress = { chapterIndex: idx, sentenceIndex: 0 };
+      store.set('audiolux_library', library);
+      renderReader();
+    }
+
+    function jumpToSentence(idx) {
+      const book = getActiveBook();
+      if (!book) return;
+      book.progress.sentenceIndex = idx;
+      store.set('audiolux_library', library);
+      highlightSentence(idx);
+      if (isPlaying) playCurrentSentence();
+      else { isPlaying = true; playCurrentSentence(); }
+    }
+
+    function highlightSentence(idx) {
+      document.querySelectorAll('#readerCanvas span').forEach(el => el.classList.remove('sentence-active'));
+      const activeEl = document.getElementById('sent-' + idx);
+      if (activeEl) {
+        activeEl.classList.add('sentence-active');
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updatePlayerUI();
+    }
+
+    function applyReaderPrefs() {
+      settings.theme = document.getElementById('readerTheme').value;
+      settings.fontSize = Number(document.getElementById('readerFontSize').value);
+      store.set('audiolux_settings', settings);
+      const canvas = document.getElementById('readerCanvas');
+      canvas.classList.remove('sepia-theme', 'light-theme', 'dyslexia-font', 'reading-ruler-on');
+      if (settings.theme === 'sepia') canvas.classList.add('sepia-theme');
+      if (settings.theme === 'light') canvas.classList.add('light-theme');
+      if (settings.dyslexia) canvas.classList.add('dyslexia-font');
+      if (settings.ruler) canvas.classList.add('reading-ruler-on');
+      canvas.style.fontSize = settings.fontSize + 'px';
+    }
+
+    function toggleDyslexia() { settings.dyslexia = !settings.dyslexia; applyReaderPrefs(); }
+    function toggleRuler() { settings.ruler = !settings.ruler; applyReaderPrefs(); }
+
+    function addBookmark() {
+      const book = getActiveBook();
+      if (!book) return;
+      const chIdx = book.progress?.chapterIndex || 0;
+      const sIdx = book.progress?.sentenceIndex || 0;
+      const sents = splitSentences(book.chapters[chIdx]?.text || '');
+      const snippet = sents[sIdx] || '';
+      const note = prompt('Add a note for this bookmark (optional):', '') || '';
+      book.bookmarks = book.bookmarks || [];
+      book.bookmarks.unshift({ chapterIndex: chIdx, sentenceIndex: sIdx, snippet: snippet.slice(0, 120), note });
+      store.set('audiolux_library', library);
+      renderBookmarks();
+    }
+
+    function renderBookmarks() {
+      const book = getActiveBook();
+      const box = document.getElementById('bookmarksList');
+      if (!book?.bookmarks?.length) { box.innerHTML = '<div class="text-xs text-muted">No bookmarks yet.</div>'; return; }
+      box.innerHTML = book.bookmarks.map(bm => `
+        <div onclick="jumpBookmark(${bm.chapterIndex}, ${bm.sentenceIndex})" class="p-2.5 rounded-xl bg-navy border border-white/10 cursor-pointer hover:border-gold/40">
+          <div class="text-xs text-gold">Ch ${bm.chapterIndex + 1} · Sentence ${bm.sentenceIndex + 1}</div>
+          <div class="text-xs text-platinum mt-0.5">"${escapeHtml(bm.snippet)}..."</div>
+          ${bm.note ? `<div class="text-xs text-muted mt-1">Note: ${escapeHtml(bm.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function jumpBookmark(chIdx, sIdx) {
+      const book = getActiveBook();
+      if (!book) return;
+      book.progress = { chapterIndex: chIdx, sentenceIndex: sIdx };
+      renderReader();
+    }
+
+    // --- TTS Playback Engine (Gemini HD + ElevenLabs HD + Local Fallback + Lookahead Cache) ---
+    function getCacheKey(text) {
+      return `${settings.provider}|${settings.geminiModel}|${settings.geminiVoice}|${settings.geminiStyle}|${settings.elevenModel}|${settings.elevenVoice}|${text}`;
+    }
+
+    async function fetchCloudAudioUrl(rawText) {
+      const text = applyPronunciations(rawText);
+      const key = getCacheKey(text);
+      if (audioCache.has(key)) return audioCache.get(key);
+
+      if (settings.provider === 'gemini') {
+        const res = await fetch('/api/gemini-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            voiceName: settings.geminiVoice,
+            model: settings.geminiModel,
+            stylePrompt: settings.geminiStyle
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gemini TTS failed');
+        const url = pcmBase64ToWavUrl(data.audioBase64, 24000);
+        audioCache.set(key, url);
+        document.getElementById('statCache').textContent = audioCache.size;
+        return url;
+      }
+
+      if (settings.provider === 'elevenlabs') {
+        const res = await fetch('/api/elevenlabs-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            voiceId: settings.elevenVoice,
+            modelId: settings.elevenModel
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'ElevenLabs TTS failed');
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        audioCache.set(key, url);
+        document.getElementById('statCache').textContent = audioCache.size;
+        return url;
+      }
+      return null;
+    }
+
+    function updateMediaSession(book) {
+      if ('mediaSession' in navigator && book) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: book.title,
+          artist: book.author || 'AUDIOLUX AI',
+          album: book.chapters[book.progress?.chapterIndex || 0]?.title || 'Audiobook',
+          artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
+        });
+        navigator.mediaSession.setActionHandler('play', () => { if (!isPlaying) togglePlay(); });
+        navigator.mediaSession.setActionHandler('pause', () => { if (isPlaying) togglePlay(); });
+        navigator.mediaSession.setActionHandler('nexttrack', () => nextSentence());
+        navigator.mediaSession.setActionHandler('previoustrack', () => prevSentence());
+      }
+    }
+
+    async function playCurrentSentence() {
+      const book = getActiveBook();
+      if (!book) return;
+      stopAudioObjectsOnly();
+
+      const chIdx = book.progress?.chapterIndex || 0;
+      const sIdx = book.progress?.sentenceIndex || 0;
+      const ch = book.chapters[chIdx];
+      const sentences = splitSentences(ch?.text || '');
+
+      if (sIdx >= sentences.length) {
+        if (chIdx + 1 < book.chapters.length) {
+          book.progress = { chapterIndex: chIdx + 1, sentenceIndex: 0 };
+          store.set('audiolux_library', library);
+          renderReader();
+          return playCurrentSentence();
+        } else {
+          stopPlayback();
+          return;
+        }
+      }
+
+      const sentence = sentences[sIdx];
+      highlightSentence(sIdx);
+      updateMediaSession(book);
+      document.getElementById('btnPlayPause').textContent = '⏸';
+      document.getElementById('playerSubtitle').textContent = `Loading (${settings.provider.toUpperCase()}) · Sentence ${sIdx + 1}/${sentences.length}`;
+
+      // Lookahead prefetch next sentence in background
+      if (settings.provider !== 'local' && sIdx + 1 < sentences.length) {
+        fetchCloudAudioUrl(sentences[sIdx + 1]).catch(() => {});
+      }
+
+      if (settings.provider === 'local') {
+        speakLocal(sentence, () => advanceSentence());
+        return;
+      }
+
+      try {
+        const url = await fetchCloudAudioUrl(sentence);
+        if (!isPlaying) return;
+        const audio = new Audio(url);
+        audio.playbackRate = settings.speed || 1.0;
+        currentAudio = audio;
+        document.getElementById('playerSubtitle').textContent = `Playing ${settings.provider === 'gemini' ? 'Gemini HD (' + settings.geminiVoice + ')' : 'ElevenLabs HD'} · ${sIdx + 1}/${sentences.length}`;
+        const startTs = Date.now();
+        audio.onended = () => {
+          settings.minutesToday = (settings.minutesToday || 0) + (Date.now() - startTs) / 60000;
+          store.set('audiolux_settings', settings);
+          if (isPlaying) advanceSentence();
+        };
+        audio.onerror = () => {
+          if (isPlaying) speakLocal(sentence, () => advanceSentence());
+        };
+        await audio.play();
+      } catch (err) {
+        document.getElementById('playerSubtitle').textContent = `Fallback to Local TTS (${err.message})`;
+        speakLocal(sentence, () => advanceSentence());
+      }
+    }
+
+    function speakLocal(rawText, onEnd) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(applyPronunciations(rawText));
+      utter.rate = settings.speed || 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.name === settings.localVoice);
+      if (chosen) utter.voice = chosen;
+      document.getElementById('playerSubtitle').textContent = `Playing Local Voice (${chosen ? chosen.name : 'Default'})`;
+      utter.onend = () => { if (isPlaying && onEnd) onEnd(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function advanceSentence() {
+      const book = getActiveBook();
+      if (!book) return;
+      book.progress.sentenceIndex = (book.progress.sentenceIndex || 0) + 1;
+      store.set('audiolux_library', library);
+      playCurrentSentence();
+    }
+
+    function nextSentence() {
+      const book = getActiveBook();
+      if (!book) return;
+      book.progress.sentenceIndex = (book.progress.sentenceIndex || 0) + 1;
+      store.set('audiolux_library', library);
+      if (isPlaying) playCurrentSentence(); else highlightSentence(book.progress.sentenceIndex);
+    }
+
+    function prevSentence() {
+      const book = getActiveBook();
+      if (!book) return;
+      book.progress.sentenceIndex = Math.max(0, (book.progress.sentenceIndex || 0) - 1);
+      store.set('audiolux_library', library);
+      if (isPlaying) playCurrentSentence(); else highlightSentence(book.progress.sentenceIndex);
+    }
+
+    function stopAudioObjectsOnly() {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      stopAudioObjectsOnly();
+      document.getElementById('btnPlayPause').textContent = '▶';
+    }
+
+    function togglePlay() {
+      if (isPlaying) { stopPlayback(); }
+      else { isPlaying = true; playCurrentSentence(); }
+    }
+
+    function updateSpeed() {
+      settings.speed = Number(document.getElementById('speedSelect').value);
+      store.set('audiolux_settings', settings);
+      if (currentAudio) currentAudio.playbackRate = settings.speed;
+    }
+
+    function updatePlayerUI() {
+      const book = getActiveBook();
+      document.getElementById('playerTitle').textContent = book ? book.title : 'No Book Selected';
+      document.getElementById('statEngine').textContent =
+        settings.provider === 'gemini' ? `Gemini (${settings.geminiVoice})` :
+        settings.provider === 'elevenlabs' ? 'ElevenLabs HD' : 'Local Free';
+    }
+
+    // --- Voice Studio Controls ---
+    function setProvider(p) {
+      settings.provider = p;
+      store.set('audiolux_settings', settings);
+      ['gemini', 'elevenlabs', 'local'].forEach(id => {
+        const card = document.getElementById('prov-' + id);
+        const panel = document.getElementById('panel-' + id);
+        const active = id === p;
+        card.className = active
+          ? 'p-4 rounded-xl border border-gold bg-gold/10 text-left transition'
+          : 'p-4 rounded-xl border border-white/10 bg-navy text-left transition hover:border-white/25';
+        panel.classList.toggle('hidden', !active);
+      });
+      document.getElementById('quickEngine').value = p;
+      updatePlayerUI();
+    }
+
+    function saveVoiceSettings() {
+      settings.geminiModel = document.getElementById('geminiModel').value;
+      settings.geminiVoice = document.getElementById('geminiVoice').value;
+      settings.geminiStyle = document.getElementById('geminiStyle').value;
+      settings.elevenModel = document.getElementById('elevenModel').value;
+      settings.elevenVoice = document.getElementById('elevenVoice').value;
+      settings.localVoice = document.getElementById('localVoice').value;
+      store.set('audiolux_settings', settings);
+      updatePlayerUI();
+    }
+
+    async function previewCurrentVoice() {
+      const sample = 'Welcome to AUDIOLUX AI. Your world, your library, your voice.';
+      stopPlayback();
+      if (settings.provider === 'local') {
+        isPlaying = true;
+        speakLocal(sample, () => { isPlaying = false; });
+        return;
+      }
+      try {
+        const url = await fetchCloudAudioUrl(sample);
+        const a = new Audio(url);
+        a.playbackRate = settings.speed || 1.0;
+        a.play();
+      } catch (err) {
+        alert('Preview failed: ' + err.message);
+      }
+    }
+
+    async function loadElevenLabsVoices() {
+      try {
+        const res = await fetch('/api/elevenlabs-voices');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not load voices');
+        const sel = document.getElementById('elevenVoice');
+        sel.innerHTML = data.voices.map(v => `<option value="${v.id}">${escapeHtml(v.name)} (${v.category})</option>`).join('');
+        alert(`Loaded ${data.voices.length} ElevenLabs voices!`);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function applyCustomElevenId() {
+      const id = document.getElementById('customElevenId').value.trim();
+      if (!id) return;
+      const sel = document.getElementById('elevenVoice');
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = `Custom Voice (${id.slice(0, 8)}...)`;
+      sel.prepend(opt);
+      sel.value = id;
+      saveVoiceSettings();
+      alert('Custom ElevenLabs Voice ID selected!');
+    }
+
+    function addPronunciation() {
+      const word = document.getElementById('dictWord').value.trim();
+      const phonetic = document.getElementById('dictPhonetic').value.trim();
+      if (!word || !phonetic) return;
+      settings.pronunciations = settings.pronunciations || [];
+      settings.pronunciations.push({ word, phonetic });
+      store.set('audiolux_settings', settings);
+      document.getElementById('dictWord').value = '';
+      document.getElementById('dictPhonetic').value = '';
+      renderPronunciations();
+    }
+
+    function removePronunciation(idx) {
+      settings.pronunciations.splice(idx, 1);
+      store.set('audiolux_settings', settings);
+      renderPronunciations();
+    }
+
+    function renderPronunciations() {
+      const list = document.getElementById('dictList');
+      list.innerHTML = (settings.pronunciations || []).map((r, i) => `
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy border border-white/15 text-xs">
+          <span class="text-gold">${escapeHtml(r.word)}</span> → <span class="text-platinum">${escapeHtml(r.phonetic)}</span>
+          <button onclick="removePronunciation(${i})" class="text-muted hover:text-red-400">×</button>
+        </span>
+      `).join('');
+    }
+
+    // --- Universal PDF / Text Upload ---
+    async function loadPdfJs() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      return window.pdfjsLib;
+    }
+
+    function chunkTextIntoChapters(rawText, defaultTitle = 'Chapter') {
+      const cleaned = rawText.replace(/\r/g, '').trim();
+      const words = cleaned.split(/\s+/);
+      const chunkSize = 900;
+      const chapters = [];
+      for (let i = 0; i < words.length; i += chunkSize) {
+        chapters.push({
+          title: `${defaultTitle} ${chapters.length + 1}`,
+          text: words.slice(i, i + chunkSize).join(' ')
+        });
+      }
+      return chapters.length ? chapters : [{ title: 'Chapter 1', text: cleaned }];
+    }
+
+    async function handleFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('uploadStatus');
+      status.textContent = `Processing ${file.name}...`;
+
+      try {
+        let extracted = '';
+        if (file.name.toLowerCase().endsWith('.pdf')) {
+          const pdfjs = await loadPdfJs();
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjs.getDocument({ data: buf }).promise;
+          const pages = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            status.textContent = `Extracting PDF page ${p} of ${pdf.numPages}...`;
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            pages.push(content.items.map(it => it.str).join(' '));
+          }
+          extracted = pages.join('\n\n');
+        } else {
+          extracted = await file.text();
+          if (file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
+            const doc = new DOMParser().parseFromString(extracted, 'text/html');
+            extracted = doc.body.innerText || extracted;
+          }
+        }
+
+        if (!extracted.trim()) throw new Error('No readable text found in this file.');
+        const newBook = {
+          id: 'doc-' + Date.now(),
+          title: file.name.replace(/\.[^.]+$/, ''),
+          author: 'Uploaded Document',
+          favorite: false,
+          chapters: chunkTextIntoChapters(extracted, 'Section'),
+          progress: { chapterIndex: 0, sentenceIndex: 0 },
+          bookmarks: []
+        };
+        library.unshift(newBook);
+        store.set('audiolux_library', library);
+        status.textContent = `Imported "${newBook.title}" (${newBook.chapters.length} sections)!`;
+        openBook(newBook.id);
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    function importPastedText() {
+      const title = document.getElementById('pasteTitle').value.trim() || 'Untitled Note';
+      const author = document.getElementById('pasteAuthor').value.trim() || 'Pasted Text';
+      const text = document.getElementById('pasteContent').value.trim();
+      if (!text) return alert('Paste some text first.');
+      const newBook = {
+        id: 'paste-' + Date.now(),
+        title,
+        author,
+        favorite: false,
+        chapters: chunkTextIntoChapters(text, 'Part'),
+        progress: { chapterIndex: 0, sentenceIndex: 0 },
+        bookmarks: []
+      };
+      library.unshift(newBook);
+      store.set('audiolux_library', library);
+      document.getElementById('pasteTitle').value = '';
+      document.getElementById('pasteContent').value = '';
+      openBook(newBook.id);
+    }
+
+    // --- Legal Ebook Discovery (Project Gutenberg / Gutendex) ---
+    async function searchGutenberg() {
+      const q = document.getElementById('discoverQuery').value.trim();
+      const box = document.getElementById('discoverResults');
+      box.innerHTML = '<div class="col-span-full text-sm text-gold">Searching Project Gutenberg catalog...</div>';
+      try {
+        const res = await fetch(`https://gutendex.com/books/?search=${encodeURIComponent(q || 'philosophy')}`);
+        const data = await res.json();
+        const books = (data.results || []).slice(0, 9);
+        if (!books.length) { box.innerHTML = '<div class="col-span-full text-muted">No books found.</div>'; return; }
+        box.innerHTML = books.map(b => {
+          const author = b.authors?.[0]?.name || 'Unknown Author';
+          const cover = b.formats?.['image/jpeg'] || '';
+          const txtUrl = b.formats?.['text/plain; charset=us-ascii'] || b.formats?.['text/plain; charset=utf-8'] || b.formats?.['text/plain'] || '';
+          return `
+            <div class="bg-navy border border-white/10 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex gap-3">
+                ${cover ? `<img src="${cover}" class="w-14 h-20 object-cover rounded-lg shrink-0" />` : ''}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-white line-clamp-2">${escapeHtml(b.title)}</div>
+                  <div class="text-xs text-muted mt-1">${escapeHtml(author)}</div>
+                  <div class="text-[10px] text-emerald-300 mt-1">Public Domain · Free</div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <a href="https://www.gutenberg.org/ebooks/${b.id}" target="_blank" class="flex-1 text-center py-1.5 rounded-lg bg-white/10 text-xs text-white hover:bg-white/20">Open Gutenberg</a>
+                ${txtUrl ? `<button onclick='saveGutenbergBook(${JSON.stringify(b.title)}, ${JSON.stringify(author)}, ${JSON.stringify(b.subjects?.join(", ") || "Classic public domain text.")})' class="flex-1 py-1.5 rounded-lg bg-gold text-navy font-semibold text-xs">Save Preview</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="col-span-full text-red-400 text-sm">Catalog error: ${err.message}</div>`;
+      }
+    }
+
+    function saveGutenbergBook(title, author, subjects) {
+      const newBook = {
+        id: 'guten-' + Date.now(),
+        title,
+        author,
+        favorite: false,
+        chapters: [{ title: 'Overview', text: `${title} by ${author}. Topics: ${subjects}. Download the full EPUB or plain text from Project Gutenberg and upload it in the Upload tab for complete chapter-by-chapter HD narration.` }],
+        progress: { chapterIndex: 0, sentenceIndex: 0 },
+        bookmarks: []
+      };
+      library.unshift(newBook);
+      store.set('audiolux_library', library);
+      alert(`Saved "${title}" to your Library!`);
+      renderLibrary();
+    }
+
+    // --- AI Reading Companion ---
+    function updateCompanionLabel() {
+      const book = getActiveBook();
+      document.getElementById('companionDocLabel').textContent = book
+        ? `Active Document: ${book.title} (Chapter ${(book.progress?.chapterIndex || 0) + 1})`
+        : 'No document selected.';
+    }
+
+    async function askCompanion(presetPrompt) {
+      const input = document.getElementById('companionInput');
+      const prompt = presetPrompt || input.value.trim();
+      if (!prompt) return;
+      input.value = '';
+      const log = document.getElementById('companionLog');
+      log.innerHTML += `<div class="text-gold font-medium">You: ${escapeHtml(prompt)}</div>`;
+      const pendingId = 'msg-' + Date.now();
+      log.innerHTML += `<div id="${pendingId}" class="text-muted">Thinking...</div>`;
+      log.scrollTop = log.scrollHeight;
+
+      const book = getActiveBook();
+      const ch = book?.chapters[book.progress?.chapterIndex || 0];
+      const context = ch ? `${book.title} — ${ch.title}\n${ch.text}` : '';
+
+      try {
+        const res = await fetch('/api/gemini-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, context })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'AI Companion unavailable');
+        document.getElementById(pendingId).innerHTML = `<div class="text-platinum whitespace-pre-wrap">${escapeHtml(data.reply)}</div>`;
+      } catch (err) {
+        document.getElementById(pendingId).innerHTML = `<div class="text-amber-300 text-xs">Companion requires Vercel deployment with GEMINI_API_KEY (${escapeHtml(err.message)}).</div>`;
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // --- Settings Utilities ---
+    function exportLibraryData() {
+      const blob = new Blob([JSON.stringify({ library, settings }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'audiolux-library-backup.json';
+      a.click();
+    }
+
+    function clearAudioCache() {
+      audioCache.forEach(url => URL.revokeObjectURL(url));
+      audioCache.clear();
+      document.getElementById('statCache').textContent = '0';
+      alert('Audio cache cleared.');
+    }
+
+    // --- Init ---
+    function populateVoiceDropdowns() {
+      const gemSel = document.getElementById('geminiVoice');
+      gemSel.innerHTML = GEMINI_VOICES.map(v => `<option value="${v}">${v}</option>`).join('');
+      gemSel.value = settings.geminiVoice || 'Kore';
+      document.getElementById('geminiModel').value = settings.geminiModel || 'gemini-2.5-flash-preview-tts';
+      document.getElementById('geminiStyle').value = settings.geminiStyle || '';
+
+      const elvSel = document.getElementById('elevenVoice');
+      elvSel.innerHTML = DEFAULT_ELEVEN_VOICES.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+      elvSel.value = settings.elevenVoice || DEFAULT_ELEVEN_VOICES[0].id;
+      document.getElementById('elevenModel').value = settings.elevenModel || 'eleven_flash_v2_5';
+
+      const loadLocal = () => {
+        const locSel = document.getElementById('localVoice');
+        const voices = (window.speechSynthesis?.getVoices() || []).sort((a, b) => {
+          const score = n => /premium|enhanced|natural|siri/i.test(n) ? 1 : 0;
+          return score(b.name) - score(a.name);
+        });
+        locSel.innerHTML = voices.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${v.lang})</option>`).join('');
+        if (settings.localVoice) locSel.value = settings.localVoice;
+      };
+      loadLocal();
+      if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = loadLocal;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateVoiceDropdowns();
+      renderPronunciations();
+      setProvider(settings.provider || 'gemini');
+      document.getElementById('speedSelect').value = String(settings.speed || 1);
+      document.getElementById('readerTheme').value = settings.theme || 'dark';
+      document.getElementById('readerFontSize').value = String(settings.fontSize || 18);
+      renderLibrary();
+      updatePlayerUI();
+      checkServerStatus();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>

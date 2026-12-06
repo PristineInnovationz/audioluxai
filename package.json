@@ -1,0 +1,7 @@
+{
+  "name": "audiolux-ai-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AUDIOLUX AI \u2014 Progressive Web App for Gemini & ElevenLabs HD Text-to-Speech, PDF/Book Reading, and AI Reading Companion"
+}
